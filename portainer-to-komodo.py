@@ -419,6 +419,14 @@ def verify_required_mounts(paths):
         print(f"Mountpoint aktiv: {path}")
 
 
+def is_empty_volume(mount):
+    # Unreadable or missing paths count as not empty, so the check stays on the safe side.
+    try:
+        return not any(Path(mount["Source"]).iterdir())
+    except (KeyError, OSError):
+        return False
+
+
 def verify_model(model, group, target):
     services = model["services"]
     volume_names = model.get("volumes", {})
@@ -464,6 +472,9 @@ def verify_model(model, group, target):
                 continue
             volume = mount.get("Name") or ""
             if mount["Type"] == "volume" and ANONYMOUS_VOLUME.fullmatch(volume):
+                if is_empty_volume(mount):
+                    print(f"Hinweis {name} {dest}: unbenanntes Volume {volume[:12]} ist leer, nichts zu übernehmen.")
+                    continue
                 problems.append(
                     f"{name} {dest}: unbenanntes Volume {volume[:12]} (vermutlich VOLUME im Image). "
                     f"In Compose als externes Volume mit name: {volume} einbinden, sonst gehen die Daten verloren."
@@ -479,10 +490,10 @@ def verify_model(model, group, target):
             else:
                 local = run([*DOCKER, "image", "ls", "-q", "--no-trunc", image]).split()
                 if item["Image"] not in local:
-                    problems.append(
-                        f"{name}: Tag {image} fehlt lokal oder zeigt auf ein anderes Image als der laufende Container. "
-                        "Ein Deploy würde das Image wechseln."
-                    )
+                    # Same effect as a pull of a floating tag, so a notice like the one below, not a problem.
+                    print(f"Hinweis {name}: Tag {image} fehlt lokal oder zeigt auf ein anderes Image als der "
+                          f"laufende Container ({item['Image'][:19]}). Der Deploy wechselt das Image. "
+                          "Bei Datenbanken vorher sichern.")
                 elif not re.search(r"@sha256:[0-9a-f]{64}\Z", image):
                     print(f"Hinweis {name}: {image} ist nicht per Digest fixiert. Pull beim Deploy kann aktualisieren.")
         live_env = dict(entry.split("=", 1) for entry in item["Config"].get("Env") or [] if "=" in entry)
