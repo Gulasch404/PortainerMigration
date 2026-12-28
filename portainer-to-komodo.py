@@ -887,7 +887,7 @@ def main():
     parser.add_argument("--server", default=socket.gethostname().split(".")[0], help="Servername in Komodo")
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("list", help="Lokale Portainer-Projekte anzeigen").add_argument("--portainer")
-    commands.add_parser("agent", help="Komodo Periphery starten").add_argument("--version", default="2.3.4")
+    commands.add_parser("agent", help="Komodo Periphery starten").add_argument("--version", default="2.4.0")
     commands.add_parser("remove-portainer",
                         help="Portainer-Container entfernen, wenn alle Stacks übernommen sind (Daten bleiben)"
                         ).add_argument("--portainer")
@@ -909,12 +909,12 @@ def main():
             part.add_argument("--registry-account", help="Registry-Account in Komodo für private Images (sonst Auswahl)")
             part.add_argument("--registry-provider", help="Registry-Domain zum Account, z. B. ghcr.io")
         if command == "migrate":
-            part.add_argument("--version", default="2.3.4", help="Version von Komodo Periphery")
+            part.add_argument("--version", default="2.4.0", help="Version von Komodo Periphery")
     args = parser.parse_args()
     if args.command is None:
         args.command = "migrate"
     defaults = {"project": None, "portainer": None, "env_file": None, "require_mount": [],
-                "name": None, "version": "2.3.4", "repo": None, "branch": None, "git_account": None,
+                "name": None, "version": "2.4.0", "repo": None, "branch": None, "git_account": None,
                 "registry_account": None, "registry_provider": None, "ui_defined": None}
     for key, value in defaults.items():
         if not hasattr(args, key):

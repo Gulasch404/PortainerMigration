@@ -87,7 +87,7 @@ Option für `agent` und `migrate`:
 
 | Option | Bedeutung |
 |---|---|
-| `--version X.Y.Z` | Version von Komodo Periphery (Standard: `2.3.4`) |
+| `--version X.Y.Z` | Version von Komodo Periphery (Standard: `2.4.0`) |
 
 ## Wichtig
 
